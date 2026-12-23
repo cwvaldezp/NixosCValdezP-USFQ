@@ -1,0 +1,63 @@
+{ pkgs, ... }:
+
+let
+  windowsDevice =
+    "/dev/disk/by-uuid/7c5d4027-02b8-456c-8a01-948279dfbc90";
+
+  mapperName = "windows-bitlocker";
+  mapperDevice = "/dev/mapper/${mapperName}";
+  mountPoint = "/mnt/windows";
+in
+{
+  systemd.services.windows-bitlocker-mount = {
+    description = "Montar Windows BitLocker en solo lectura";
+
+    wantedBy = [ "multi-user.target" ];
+
+    after = [ "local-fs.target" ];
+
+    path = [
+      pkgs.cryptsetup
+      pkgs.util-linux
+      pkgs.coreutils
+    ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "30s";
+    };
+
+    script = ''
+      set -eu
+
+      mkdir -p "${mountPoint}"
+
+      if [ ! -e "${mapperDevice}" ]; then
+        cryptsetup open \
+          --type bitlk \
+          --readonly \
+          --batch-mode \
+          "${windowsDevice}" \
+          "${mapperName}"
+      fi
+
+      if ! mountpoint -q "${mountPoint}"; then
+        mount -t ntfs3 \
+          -o ro \
+          "${mapperDevice}" \
+          "${mountPoint}"
+      fi
+    '';
+
+    preStop = ''
+      if ${pkgs.util-linux}/bin/mountpoint -q "${mountPoint}"; then
+        ${pkgs.util-linux}/bin/umount "${mountPoint}"
+      fi
+
+      if [ -e "${mapperDevice}" ]; then
+        ${pkgs.cryptsetup}/bin/cryptsetup close "${mapperName}"
+      fi
+    '';
+  };
+}

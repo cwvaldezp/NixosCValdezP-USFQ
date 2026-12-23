@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <title>EC11G1052 Monitor</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      background: #0d1117;
+      color: #eeeeee;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .header {
+      overflow: hidden;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+
+    .hostname {
+      float: left;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .header-right {
+      float: right;
+      text-align: right;
+    }
+
+    .status {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .clock {
+      color: #8b949e;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .online {
+      color: #72d572;
+    }
+
+    .offline {
+      color: #ff6b6b;
+    }
+
+    .grid {
+      overflow: hidden;
+    }
+
+    .card {
+      float: left;
+      width: 32.66%;
+      height: 190px;
+      margin-right: 1%;
+      margin-bottom: 8px;
+      padding: 14px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .card:nth-child(3n) {
+      margin-right: 0;
+    }
+
+    .title {
+      color: #8b949e;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+
+    .big {
+      font-size: 38px;
+      font-weight: bold;
+      line-height: 1.05;
+    }
+
+    .unit {
+      color: #8b949e;
+      font-size: 18px;
+    }
+
+    .line {
+      margin-top: 8px;
+      color: #c9d1d9;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .label {
+      display: inline-block;
+      min-width: 78px;
+      color: #8b949e;
+    }
+
+    .bar {
+      height: 8px;
+      margin-top: 12px;
+      background: #30363d;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-value {
+      width: 0%;
+      height: 100%;
+      background: #72d572;
+    }
+
+    .good {
+      color: #72d572;
+    }
+
+    .warning {
+      color: #f0c674;
+    }
+
+    .critical {
+      color: #ff6b6b;
+    }
+
+    .footer {
+      clear: both;
+      overflow: hidden;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #8b949e;
+      font-size: 12px;
+    }
+
+    .footer-left {
+      float: left;
+    }
+
+    .footer-right {
+      float: right;
+    }
+
+    @media (max-width: 700px) {
+      .card {
+        width: 49.5%;
+      }
+
+      .card:nth-child(3n) {
+        margin-right: 1%;
+      }
+
+      .card:nth-child(2n) {
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div class="hostname">EC11G1052</div>
+
+    <div class="header-right">
+      <div id="status" class="status offline">
+        ● CONECTANDO
+      </div>
+
+      <div id="clock" class="clock">
+        --:--:--
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- CPU -->
+    <div class="card">
+      <div class="title">CPU · Intel i7-13700H</div>
+
+      <div class="big">
+        <span id="cpu">--</span>
+        <span class="unit">%</span>
+      </div>
+
+      <div class="line">
+        <span class="label">TEMP</span>
+        <span id="cpuTemp">--</span> °C
+      </div>
+
+      <div class="line">
+        <span class="label">FREQ</span>
+        <span id="cpuFreq">--</span> GHz
+      </div>
+
+      <div class="bar">
+        <div id="cpuBar" class="bar-value"></div>
+      </div>
+    </div>
+
+    <!-- RAM -->
+    <div class="card">
+      <div class="title">Memoria</div>
+
+      <div class="big">
+        <span id="ram">--</span>
+        <span class="unit">%</span>
+      </div>
+
+      <div class="line">
+        <span class="label">USADA</span>
+        <span id="ramUsed">--</span> GB
+      </div>
+
+      <div class="line">
+        <span class="label">TOTAL</span>
+        <span id="ramTotal">--</span> GB
+      </div>
+
+      <div class="bar">
+        <div id="ramBar" class="bar-value"></div>
+      </div>
+    </div>
+
+    <!-- NVIDIA -->
+    <div class="card">
+      <div class="title">NVIDIA RTX A1000</div>
+
+      <div class="big">
+        <span id="gpu">--</span>
+        <span class="unit">%</span>
+      </div>
+
+      <div class="line">
+        <span class="label">TEMP</span>
+        <span id="gpuTemp">--</span> °C
+      </div>
+
+      <div class="line">
+        <span class="label">VRAM</span>
+        <span id="gpuMem">--</span>
+      </div>
+
+      <div class="line">
+        <span class="label">POWER</span>
+        <span id="gpuPower">--</span> W ·
+        <span id="gpuPstate">--</span>
+      </div>
+    </div>
+
+    <!-- COOLING -->
+    <div class="card">
+      <div class="title">Cooling</div>
+
+      <div class="big">
+        <span id="fan">--</span>
+        <span class="unit">RPM</span>
+      </div>
+
+      <div class="line">
+        <span class="label">AMBIENTE</span>
+        <span id="ambient">--</span> °C
+      </div>
+
+      <div class="line">
+        <span class="label">SODIMM</span>
+        <span id="sodimm">--</span> °C
+      </div>
+    </div>
+
+    <!-- NVME -->
+    <div class="card">
+      <div class="title">NVMe</div>
+
+      <div class="big">
+        <span id="nvmeTemp">--</span>
+        <span class="unit">°C</span>
+      </div>
+
+      <div class="line">
+        <span class="label">BUSY</span>
+        <span id="nvmeBusy">--</span> %
+      </div>
+
+      <div class="line">
+        <span class="label">READ</span>
+        <span id="diskRead">--</span>
+      </div>
+
+      <div class="line">
+        <span class="label">WRITE</span>
+        <span id="diskWrite">--</span>
+      </div>
+    </div>
+
+    <!-- NETWORK -->
+    <div class="card">
+      <div class="title">Network</div>
+
+     <div class="big">
+       ↓ <span id="rxMbps">--</span>
+       <span class="unit">Mbps</span>
+     </div>
+
+     <div class="line">
+       <span class="label">DOWNLOAD</span>
+       <span id="rx">--</span>
+     </div>
+
+     <div class="line">
+       <span class="label">UPLOAD</span>
+       ↑ <span id="tx">--</span>
+     </div>
+
+     <div class="line">
+       <span class="label">INTERFAZ</span>
+       Wi-Fi
+     </div>
+   </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">
+      LOAD:
+      <span id="load1">--</span> /
+      <span id="load5">--</span> /
+      <span id="load15">--</span>
+    </div>
+
+    <div class="footer-right">
+      Actualización: 3 s
+    </div>
+  </div>
+
+
+<script>
+
+  var NETDATA = "/netdata";
+
+  function getJSON(url, callback) {
+    var xhr = new XMLHttpRequest();
+
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            callback(null, JSON.parse(xhr.responseText));
+          } catch (e) {
+            callback(e, null);
+          }
+        } else {
+          callback(new Error("HTTP " + xhr.status), null);
+        }
+      }
+    };
+
+    xhr.open("GET", url, true);
+    xhr.send();
+  }
+
+
+  function latest(chart, callback) {
+    var url =
+      NETDATA +
+      "/api/v1/data?chart=" +
+      encodeURIComponent(chart) +
+      "&after=-1&points=1";
+
+    getJSON(url, function(err, data) {
+      if (err ||
+          !data ||
+          !data.data ||
+          !data.data.length) {
+
+        callback(err || new Error("Sin datos"), null);
+        return;
+      }
+
+      var values = {};
+      var row = data.data[0];
+
+      for (var i = 1; i < data.labels.length; i++) {
+        values[data.labels[i]] = row[i];
+      }
+
+      callback(null, values);
+    });
+  }
+
+
+  function firstValue(values) {
+    for (var key in values) {
+      if (values.hasOwnProperty(key)) {
+        return Number(values[key]);
+      }
+    }
+
+    return null;
+  }
+
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+
+    if (el) {
+      el.innerHTML = value;
+    }
+  }
+
+
+  function setStatus(ok) {
+    var el = document.getElementById("status");
+
+    if (ok) {
+      el.className = "status online";
+      el.innerHTML = "● ONLINE";
+    } else {
+      el.className = "status offline";
+      el.innerHTML = "● SIN DATOS";
+    }
+  }
+
+
+  function temperatureClass(element, value, warning, critical) {
+    var el = document.getElementById(element);
+
+    if (!el) {
+      return;
+    }
+
+    if (value >= critical) {
+      el.className = "critical";
+    } else if (value >= warning) {
+      el.className = "warning";
+    } else {
+      el.className = "good";
+    }
+  }
+
+
+  function updateClock() {
+    var now = new Date();
+
+    var h = ("0" + now.getHours()).slice(-2);
+    var m = ("0" + now.getMinutes()).slice(-2);
+    var s = ("0" + now.getSeconds()).slice(-2);
+
+    setText("clock", h + ":" + m + ":" + s);
+  }
+
+
+  function updateCPU() {
+    latest("system.cpu", function(err, values) {
+      if (err) {
+        setStatus(false);
+        return;
+      }
+
+      var total = 0;
+
+      for (var key in values) {
+        if (values.hasOwnProperty(key)) {
+          total += Number(values[key]) || 0;
+        }
+      }
+
+      total = Math.min(100, total);
+
+      setText("cpu", total.toFixed(1));
+
+      document.getElementById("cpuBar").style.width =
+        total + "%";
+
+      setStatus(true);
+    });
+  }
+
+
+  function updateCPUFreq() {
+    latest("cpu.cpufreq", function(err, values) {
+      if (err) {
+        return;
+      }
+
+      var total = 0;
+      var count = 0;
+
+      for (var key in values) {
+        if (values.hasOwnProperty(key)) {
+          var value = Number(values[key]);
+
+          if (!isNaN(value) && value > 0) {
+            total += value;
+            count++;
+          }
+        }
+      }
+
+      if (count > 0) {
+        /*
+         * Netdata normalmente entrega cpufreq en MHz.
+         */
+        var average = total / count;
+
+        setText(
+          "cpuFreq",
+          (average / 1000).toFixed(2)
+        );
+      }
+    });
+  }
+
+
+  function updateRAM() {
+    latest("system.ram", function(err, values) {
+      if (err) {
+        return;
+      }
+
+      var used = Number(values.used || 0);
+      var free = Number(values.free || 0);
+      var cached = Number(values.cached || 0);
+      var buffers = Number(values.buffers || 0);
+
+      var total =
+        used +
+        free +
+        cached +
+        buffers;
+
+      if (total <= 0) {
+        return;
+      }
+
+      var percent = (used / total) * 100;
+
+      setText("ram", percent.toFixed(1));
+
+      /*
+       * system.ram normalmente está expresado en MiB.
+       */
+      setText(
+        "ramUsed",
+        (used / 1024).toFixed(1)
+      );
+
+      setText(
+        "ramTotal",
+        (total / 1024).toFixed(1)
+      );
+
+      document.getElementById("ramBar").style.width =
+        percent + "%";
+    });
+  }
+
+
+  function updateLoad() {
+    latest("system.load", function(err, values) {
+      if (err) {
+        return;
+      }
+
+      if (values.load1 !== undefined) {
+        setText(
+          "load1",
+          Number(values.load1).toFixed(2)
+        );
+      }
+
+      if (values.load5 !== undefined) {
+        setText(
+          "load5",
+          Number(values.load5).toFixed(2)
+        );
+      }
+
+      if (values.load15 !== undefined) {
+        setText(
+          "load15",
+          Number(values.load15).toFixed(2)
+        );
+      }
+    });
+  }
+
+
+  function updateSensor(chart, element, decimals,
+                        warning, critical) {
+
+    latest(chart, function(err, values) {
+      if (err) {
+        return;
+      }
+
+      var value = firstValue(values);
+
+      if (value === null || isNaN(value)) {
+        return;
+      }
+
+      setText(
+        element,
+        value.toFixed(decimals)
+      );
+
+      if (warning !== undefined &&
+          critical !== undefined) {
+
+        temperatureClass(
+          element,
+          value,
+          warning,
+          critical
+        );
+      }
+    });
+  }
+
+  function formatRate(kbps) {
+  var value = Math.abs(Number(kbps) || 0);
+
+  /*
+   * Netdata system.net entrega kilobits/s.
+   *
+   * 8000 kbit/s = 1 MB/s
+   */
+  if (value >= 8000) {
+    return (value / 8000).toFixed(1) + " MB/s";
+  }
+
+  return (value / 8).toFixed(0) + " KB/s";
+}
+
+
+function updateNetwork() {
+  latest("net.wlp117s0", function(err, values) {
+    if (err) {
+      return;
+    }
+
+    var received =
+      Math.abs(Number(values.received) || 0);
+
+    var sent =
+      Math.abs(Number(values.sent) || 0);
+
+    /*
+     * Netdata entrega kbit/s.
+     * /1000 -> Mbit/s
+     */
+    setText(
+      "rxMbps",
+      (received / 1000).toFixed(0)
+    );
+
+    setText(
+      "rx",
+      formatRate(received)
+    );
+
+    setText(
+      "tx",
+      formatRate(sent)
+    );
+  });
+}
+
+
+  function updateDiskIO() {
+    latest("disk.nvme0n1", function(err, values) {
+      if (err) {
+        return;
+      }
+
+      setText(
+        "diskRead",
+        formatRate(values.reads || 0)
+      );
+
+      setText(
+        "diskWrite",
+        formatRate(values.writes || 0)
+      );
+    });
+
+
+    latest("disk_busy.nvme0n1", function(err, values) {
+      if (err) {
+        return;
+      }
+
+      var value = firstValue(values);
+
+      if (value !== null) {
+        setText(
+          "nvmeBusy",
+          value.toFixed(1)
+        );
+      }
+    });
+  }
+
+
+  function updateGPU() {
+    getJSON("/api/gpu", function(err, gpu) {
+      if (err || !gpu || gpu.available === false) {
+        return;
+      }
+
+      setText(
+        "gpu",
+        Number(gpu.utilization).toFixed(0)
+      );
+
+      setText(
+        "gpuTemp",
+        Number(gpu.temperature).toFixed(0)
+      );
+
+      temperatureClass(
+        "gpuTemp",
+        Number(gpu.temperature),
+        75,
+        85
+      );
+
+      setText(
+        "gpuMem",
+        Number(gpu.memoryUsed).toFixed(0) +
+        " / " +
+        Number(gpu.memoryTotal).toFixed(0) +
+        " MB"
+      );
+
+      if (gpu.power !== null &&
+          gpu.power !== undefined) {
+
+        setText(
+          "gpuPower",
+          Number(gpu.power).toFixed(1)
+        );
+      }
+
+      setText(
+        "gpuPstate",
+        gpu.pstate
+      );
+    });
+  }
+
+
+  function refresh() {
+
+    updateCPU();
+    updateCPUFreq();
+    updateRAM();
+    updateLoad();
+    updateNetwork();
+    updateDiskIO();
+    updateGPU();
+
+    /*
+     * CPU Package
+     */
+    updateSensor(
+      "sensors.temperature_coretemp-isa-0000_temp1_Package_id_0_input",
+      "cpuTemp",
+      0,
+      80,
+      95
+    );
+
+    /*
+     * Dell CPU Fan
+     */
+    updateSensor(
+      "sensors.fan_dell_ddv-virtual-0_fan1_CPU_Fan_input",
+      "fan",
+      0
+    );
+
+    /*
+     * NVMe Composite
+     */
+    updateSensor(
+      "sensors.temperature_nvme-pci-0300_temp1_Composite_input",
+      "nvmeTemp",
+      1,
+      60,
+      70
+    );
+
+    /*
+     * Ambient
+     */
+    updateSensor(
+      "sensors.temperature_dell_ddv-virtual-0_temp5_Ambient_input",
+      "ambient",
+      0,
+      40,
+      50
+    );
+
+    /*
+     * SODIMM
+     */
+    updateSensor(
+      "sensors.temperature_dell_ddv-virtual-0_temp6_SODIMM_input",
+      "sodimm",
+      0,
+      65,
+      80
+    );
+  }
+
+
+  updateClock();
+  refresh();
+
+  setInterval(updateClock, 1000);
+  setInterval(refresh, 3000);
+
+</script>
+
+</body>
+</html>
